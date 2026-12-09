@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Enterprise Cyber Defense & Fortinet Security Fabric Portal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Three.js (r128) & Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <!-- FontAwesome for crisp enterprise icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080a',
+            charcoal: '#0e1015',
+            slatepanel: '#14171f',
+            fortired: '#ee3124',
+            cybercyan: '#00f0ff',
+            cyberemerald: '#10b981',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #07080a;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --glass-bg: rgba(16, 19, 26, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(238, 49, 36, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .glass-panel-hover {
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel-hover:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.7);
+    }
+
+    .accent-glow-red {
+      box-shadow: 0 0 28px rgba(238, 49, 36, 0.25);
+    }
+
+    .accent-glow-cyan {
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.2);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090a0d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262b38;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4254;
+    }
+
+    /* Animated pulse ring */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      border: 1px solid currentColor;
+      animation: pulseRing 2s infinite;
+    }
+
+    /* 3D Canvas container */
+    #three-canvas-container {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      touch-action: none;
+      cursor: grab;
+      background: radial-gradient(circle at center, #141822 0%, #07080a 100%);
+    }
+    #three-canvas-container:active {
+      cursor: grabbing;
+    }
+
+    @media (min-width: 1024px) {
+      #three-canvas-container {
+        height: 520px;
+      }
+    }
+
+    /* Range slider styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #ee3124;
+      cursor: pointer;
+      margin-top: -7px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(238, 49, 36, 0.6);
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-fortired selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- TOP PERSISTENT NAVIGATION BAR                                         -->
+  <!-- ===================================================================== -->
+  <header id="top-navbar" class="sticky top-0 z-40 glass-panel border-b border-white/10 px-4 sm:px-6 py-3 hidden">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="returnToLanding()">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-fortired to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40 border border-white/15">
+          <i class="fa-solid fa-shield-halved text-white text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="nav-company-name" class="font-display font-bold text-white tracking-tight text-sm sm:text-base">APEX CYBER SOLUTIONS</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/10 text-gray-300 border border-white/10">Fortinet Partner</span>
+          </div>
+          <p class="text-[11px] text-gray-400 font-mono">
+            Prepared for: <span id="nav-client-name" class="text-gray-200">Enterprise Client</span> • <span id="nav-presenter-name">Solutions Architect</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Persistent Mode Switcher & Customizer -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-black/60 p-1 rounded-xl border border-white/10 flex items-center">
+          <button id="btn-switch-admin" onclick="switchMode('admin')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>ADMIN / STUDY</span>
+          </button>
+          <button id="btn-switch-client" onclick="switchMode('client')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2">
+            <i class="fa-solid fa-display"></i>
+            <span>CLIENT DEMO</span>
+          </button>
+        </div>
+
+        <button onclick="openBrandModal()" title="Customize Company & Client Details" class="w-9 h-9 rounded-xl glass-panel hover:bg-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 1. LANDING MODE SELECTOR (INITIAL PORTAL GATE)                        -->
+  <!-- ===================================================================== -->
+  <main id="landing-view" class="flex-1 flex flex-col justify-center items-center px-4 py-10 sm:py-16 relative">
+    <!-- Top subtle bar on landing -->
+    <div class="w-full max-w-6xl flex justify-between items-center mb-8 sm:mb-12">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-fortired flex items-center justify-center shadow-lg shadow-red-600/30">
+          <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+        </div>
+        <div>
+          <h2 id="landing-company-title" class="font-display font-bold text-lg tracking-tight text-white">APEX CYBER SOLUTIONS</h2>
+          <p class="text-xs text-gray-400 font-mono">FORTINET SECURITY FABRIC & ENTERPRISE DEFENSE SUITE</p>
+        </div>
+      </div>
+      <button onclick="openBrandModal()" class="px-3.5 py-2 rounded-xl glass-panel hover:bg-white/10 text-xs font-medium text-gray-300 flex items-center gap-2 transition">
+        <i class="fa-solid fa-pen-to-square text-fortired"></i>
+        <span>Customize Briefing</span>
+      </button>
+    </div>
+
+    <!-- Hero Title -->
+    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-mono text-gray-300 mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        SYSTEM READY • SELECT OPERATIONAL ENVIRONMENT
+      </div>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4 leading-tight">
+        Next-Gen Cybersecurity <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-300 to-gray-500">Command & Showcase</span>
+      </h1>
+      <p class="text-gray-400 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        Choose <strong class="text-white">Admin Mode</strong> to master Fortinet hardware architectures, threat mechanics, and client Q&A scripts—or launch <strong class="text-white">Client Showcase Mode</strong> for an interactive 3D hardware & live cyberattack presentation.
+      </p>
+    </div>
+
+    <!-- Dual Portal Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 w-full max-w-6xl">
+      
+      <!-- CARD 1: ADMIN / SALES ENGINEER MODE -->
+      <div onclick="switchMode('admin')" class="group cursor-pointer glass-panel glass-panel-hover rounded-2xl p-6 sm:p-8 relative overflow-hidden border-white/10 hover:border-fortired/60">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-fortired/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-fortired/20 transition-all"></div>
+        
+        <div class="flex items-center justify-between mb-6">
+          <span class="px-3 py-1 rounded-lg bg-fortired/15 border border-fortired/30 text-fortired font-mono text-xs font-semibold">
+            INTERNAL TRAINING & PLAYBOOK
+          </span>
+          <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 group-hover:bg-fortired group-hover:text-white transition-all">
+            <i class="fa-solid fa-graduation-cap text-lg"></i>
+          </div>
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3 group-hover:text-fortired transition-colors">
+          Admin & Engineer Mode
+        </h2>
+        <p class="text-gray-400 text-sm leading-relaxed mb-6">
+          Your personal technical study suite and live meeting cheat-sheet. Master every port, ASIC processor, cybersecurity concept, and tough client objection before and during calls.
+        </p>
+
+        <div class="space-y-3 mb-8 text-xs sm:text-sm text-gray-300">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-microchip text-fortired w-4"></i>
+            <span>FortiGate, FortiSwitch & FortiAP Anatomy + Sizing Specs</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-book-skull text-fortired w-4"></i>
+            <span>Visual Cybersecurity Glossary (Phishing, Ransomware, Zero Trust, SD-WAN)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-comments text-fortired w-4"></i>
+            <span>Client Q&A Cheat Sheets, Objection Handling & Self-Test Quiz</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <span class="text-xs font-mono text-gray-400">ACCESS LEVEL: INTERNAL ARCHITECT</span>
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-white group-hover:translate-x-1 transition-transform">
+            Enter Study Suite <i class="fa-solid fa-arrow-right text-fortired"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- CARD 2: CLIENT SHOWCASE MODE -->
+      <div onclick="switchMode('client')" class="group cursor-pointer glass-panel glass-panel-hover rounded-2xl p-6 sm:p-8 relative overflow-hidden border-white/10 hover:border-cyan-400/60">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-cyan-500/20 transition-all"></div>
+        
+        <div class="flex items-center justify-between mb-6">
+          <span class="px-3 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-semibold">
+            EXECUTIVE PRESENTATION MODE
+          </span>
+          <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-300 group-hover:bg-cyan-500 group-hover:text-black transition-all">
+            <i class="fa-solid fa-cube text-lg"></i>
+          </div>
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3 group-hover:text-cyan-300 transition-colors">
+          Client Showcase Mode
+        </h2>
+        <p class="text-gray-400 text-sm leading-relaxed mb-6">
+          High-impact interactive presentation designed for live client screen-sharing and iPad demos. Rotate 3D Fortinet hardware, simulate cyberattacks, and prove ROI.
+        </p>
+
+        <div class="space-y-3 mb-8 text-xs sm:text-sm text-gray-300">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-vr-cardboard text-cyan-400 w-4"></i>
+            <span>Interactive 3D FortiGate, FortiSwitch & Security Fabric Explorer</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-biohazard text-cyan-400 w-4"></i>
+            <span>Live Phishing, Ransomware & DDoS Attack vs. Defense Simulator</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-chart-line text-cyan-400 w-4"></i>
+            <span>FortiASIC Performance Telemetry & Interactive ROI Calculator</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <span class="text-xs font-mono text-gray-400">TOUCH & DESKTOP OPTIMIZED</span>
+          <span class="inline-flex items-center gap-2 text-sm font-semibold text-white group-hover:translate-x-1 transition-transform">
+            Launch Client Demo <i class="fa-solid fa-arrow-right text-cyan-400"></i>
+          </span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ADMIN / SALES ENGINEER MODE VIEW                                   -->
+  <!-- ===================================================================== -->
+  <section id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    
+    <!-- Admin Header & Sub-Navigation Tabs -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-white/10">
+      <div>
+        <div class="flex items-center gap-2 text-fortired font-mono text-xs font-semibold mb-1">
+          <i class="fa-solid fa-lock-open"></i> INTERNAL ENABLEMENT & TECHNICAL PLAYBOOK
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">Solutions Architect Knowledge Hub</h1>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setAdminTab('hardware')" id="admin-tab-hardware" class="admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-fortired text-white transition">
+          <i class="fa-solid fa-server mr-1.5"></i>1. Hardware & ASICs
+        </button>
+        <button onclick="setAdminTab('glossary')" id="admin-tab-glossary" class="admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-panel text-gray-300 hover:text-white transition">
+          <i class="fa-solid fa-shield-virus mr-1.5"></i>2. Cyber Fundamentals
+        </button>
+        <button onclick="setAdminTab('qa')" id="admin-tab-qa" class="admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-panel text-gray-300 hover:text-white transition">
+          <i class="fa-solid fa-comments-dollar mr-1.5"></i>3. Client Q&A Playbook
+        </button>
+        <button onclick="setAdminTab('quiz')" id="admin-tab-quiz" class="admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-panel text-gray-300 hover:text-white transition">
+          <i class="fa-solid fa-check-double mr-1.5"></i>4. Readiness Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- ADMIN SECTION A: HARDWARE & ARCHITECTURE BREAKDOWN                  -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="admin-sec-hardware" class="space-y-8">
+      
+      <!-- Secret Sauce Banner: FortiASIC vs Standard CPU -->
+      <div class="glass-panel rounded-2xl p-6 border-l-4 border-l-fortired">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div class="lg:col-span-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-fortired font-semibold">Core Differentiator to Memorize</span>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1 mb-2">Why FortiGate Outperforms Competitors: Custom FortiASIC™ Chips</h2>
+            <p class="text-sm text-gray-300 leading-relaxed mb-4">
+              Most competitors (Cisco, SonicWall, Sophos, Palo Alto entry/mid models) rely on off-the-shelf general-purpose Intel/AMD CPUs. When you turn on <strong class="text-white">SSL Inspection</strong> and <strong class="text-white">IPS</strong>, CPU firewalls slow down by 60–80%. Fortinet builds custom <strong class="text-white">Security Processing Units (SPUs)</strong> that offload security & networking directly to silicon.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-black/40 p-3 rounded-xl border border-white/10">
+                <div class="font-mono font-bold text-fortired mb-1">SP5 / SoC4 (System-on-Chip)</div>
+                <div class="text-gray-400">Powers 40F–200F desktop & 1U models. Combines CPU, NP, and CP into one ultra-fast chip.</div>
+              </div>
+              <div class="bg-black/40 p-3 rounded-xl border border-white/10">
+                <div class="font-mono font-bold text-cyan-400 mb-1">NP7 (Network Processor)</div>
+                <div class="text-gray-400">Hardware-accelerates firewall policies, DDoS mitigation, and VXLAN/VPN at wire speed.</div>
+              </div>
+              <div class="bg-black/40 p-3 rounded-xl border border-white/10">
+                <div class="font-mono font-bold text-emerald-400 mb-1">CP9 (Content Processor)</div>
+                <div class="text-gray-400">Dedicated engine for heavy math: SSL/TLS decryption, IPS signatures, and antivirus scanning.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Port Anatomy Diagram -->
+          <div class="bg-black/60 rounded-xl p-4 border border-white/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono text-gray-400">FORTIGATE FRONT PANEL ANATOMY</span>
+              <span class="text-[10px] font-mono text-emerald-400">CLICK PORT TO INSPECT</span>
+            </div>
+            <svg viewBox="0 0 360 130" class="w-full h-auto rounded-lg bg-[#0d1016] border border-white/10 p-2">
+              <!-- Chassis outline -->
+              <rect x="6" y="15" width="348" height="75" rx="6" fill="#181c26" stroke="#374151" stroke-width="1.5"/>
+              <!-- Fortinet Red stripe -->
+              <rect x="6" y="15" width="8" height="75" rx="2" fill="#ee3124"/>
+              <!-- Status LEDs -->
+              <circle cx="26" cy="30" r="3" fill="#10b981"/>
+              <text x="34" y="33" fill="#9ca3af" font-size="7" font-family="monospace">PWR</text>
+              <circle cx="26" cy="44" r="3" fill="#10b981"/>
+              <text x="34" y="47" fill="#9ca3af" font-size="7" font-family="monospace">STATUS</text>
+              <circle cx="26" cy="58" r="3" fill="#00f0ff"/>
+              <text x="34" y="61" fill="#9ca3af" font-size="7" font-family="monospace">HA</text>
+
+              <!-- Interactive Port Groups -->
+              <g class="cursor-pointer" onclick="explainPort('MGMT / HA Ports', 'Dedicated out-of-band management and High Availability (HA) heartbeat sync ports. Connects two FortiGates in Active-Passive failover (<1 sec failover).')">
+                <rect x="75" y="28" width="38" height="48" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.2"/>
+                <text x="94" y="55" text-anchor="middle" fill="#93c5fd" font-size="7" font-family="monospace">MGMT/HA</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="explainPort('WAN1 & WAN2 (SD-WAN)', 'Dual ISP uplink ports. FortiGate SD-WAN monitors jitter, latency, and packet loss per application—automatically steering Zoom/Teams to the cleanest ISP line.')">
+                <rect x="120" y="28" width="44" height="48" rx="3" fill="#271c1c" stroke="#ee3124" stroke-width="1.2"/>
+                <text x="142" y="55" text-anchor="middle" fill="#fca5a5" font-size="7" font-family="monospace">WAN 1/2</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="explainPort('Internal LAN Switch Ports (1–8)', 'Hardware-accelerated switch ports with FortiLink support. Connect directly to FortiSwitch or internal VLANs with micro-segmentation.')">
+                <rect x="171" y="28" width="95" height="48" rx="3" fill="#182622" stroke="#10b981" stroke-width="1.2"/>
+                <text x="218" y="55" text-anchor="middle" fill="#6ee7b7" font-size="7" font-family="monospace">INTERNAL LAN (1-8)</text>
+              </g>
+
+              <g class="cursor-pointer" onclick="explainPort('10G SFP+ Fiber Uplinks', 'High-speed 10Gbps SFP+ fiber cages used to link FortiGate to core FortiSwitch stacks without bandwidth bottlenecks.')">
+                <rect x="273" y="28" width="68" height="48" rx="3" fill="#231f2e" stroke="#c084fc" stroke-width="1.2"/>
+                <text x="307" y="55" text-anchor="middle" fill="#d8b4fe" font-size="7" font-family="monospace">10G SFP+ X1/X2</text>
+              </g>
+
+              <text x="180" y="112" text-anchor="middle" fill="#9ca3af" font-size="8" font-family="sans-serif">Tap any port block above to view engineering notes</text>
+            </svg>
+            <div id="port-anatomy-readout" class="mt-2.5 p-2.5 rounded-lg bg-white/5 border border-white/10 text-xs text-gray-300">
+              <strong class="text-white">WAN 1/2 (SD-WAN):</strong> Dual ISP uplink ports. FortiGate SD-WAN monitors jitter, latency, and packet loss per application—automatically steering critical traffic to the best ISP.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Lineup Sizing & Comparison Cards -->
+      <div>
+        <h3 class="font-display text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-layer-group text-fortired"></i> Fortinet Hardware Sizing & Product Matrix
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="hardware-cards-grid">
+          <!-- Populated cleanly via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- ADMIN SECTION B: CYBERSECURITY FUNDAMENTALS VISUAL GLOSSARY         -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="admin-sec-glossary" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">Enterprise Cybersecurity & Attack Mechanics</h2>
+          <p class="text-xs sm:text-sm text-gray-400">Clear explanations of infrastructure components, modern attack vectors, and how Fortinet neutralizes each one.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="filterGlossary('all')" class="gloss-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-black">All Topics</button>
+          <button onclick="filterGlossary('infra')" class="gloss-filter px-3 py-1.5 rounded-lg text-xs font-semibold glass-panel text-gray-300">Infrastructure</button>
+          <button onclick="filterGlossary('attack')" class="gloss-filter px-3 py-1.5 rounded-lg text-xs font-semibold glass-panel text-gray-300">Threats & Hacking</button>
+        </div>
+      </div>
+
+      <div id="glossary-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- ADMIN SECTION C: CLIENT Q&A & OBJECTION HANDLING PLAYBOOK           -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="admin-sec-qa" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row gap-4 items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">Live Meeting Q&A & Objection Playbook</h2>
+          <p class="text-xs text-gray-400">Search any tough question a CIO, IT Manager, or CFO asks—and deliver a confident, technical answer.</p>
+        </div>
+        <div class="relative w-full sm:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+          <input type="text" id="qa-search-input" onkeyup="renderQAList()" placeholder="Search e.g. Palo Alto, SSL, price, MPLS..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-black/60 border border-white/15 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-fortired">
+        </div>
+      </div>
+
+      <div id="qa-accordion-list" class="space-y-4">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- ADMIN SECTION D: INTERACTIVE READINESS QUIZ                         -->
+    <!-- ------------------------------------------------------------------- -->
+    <div id="admin-sec-quiz" class="hidden max-w-3xl mx-auto">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <span class="text-xs font-mono text-fortired uppercase font-semibold">Architect Certification Drill</span>
+            <h2 class="font-display text-2xl font-bold text-white">Test Your Fortinet & Cyber Readiness</h2>
+          </div>
+          <div class="text-right font-mono">
+            <div class="text-xs text-gray-400">SCORE</div>
+            <div id="quiz-score-display" class="text-xl font-bold text-emerald-400">0 / 5</div>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="space-y-6">
+          <!-- Populated via JS -->
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-white/10 flex justify-between items-center">
+          <span id="quiz-feedback-msg" class="text-xs text-gray-400">Select an answer for each scenario above.</span>
+          <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
+            <i class="fa-solid fa-rotate-right mr-1.5"></i>Reset Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. CLIENT SHOWCASE MODE VIEW (INTERACTIVE 3D + ATTACK SIM + CHARTS)   -->
+  <!-- ===================================================================== -->
+  <section id="client-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+    
+    <!-- Executive Banner -->
+    <div class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden border-white/10">
+      <div class="absolute right-0 top-0 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-3">
+            <i class="fa-solid fa-shield-check"></i> ZERO-TRUST ENTERPRISE SECURITY ARCHITECTURE
+          </div>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Unified Cyber Defense for <span id="client-hero-name" class="text-cyan-400">Your Enterprise</span>
+          </h1>
+          <p class="text-gray-400 text-sm sm:text-base mt-2 max-w-2xl">
+            Explore our AI-powered Next-Generation Firewall & Security Fabric in interactive 3D, witness real-time cyberattack neutralization, and model your infrastructure ROI.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="#client-3d-section" class="px-4 py-2.5 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-gray-200 transition flex items-center gap-2">
+            <i class="fa-solid fa-cube"></i> 3D Hardware
+          </a>
+          <a href="#client-attack-section" class="px-4 py-2.5 rounded-xl bg-fortired text-white font-semibold text-xs sm:text-sm hover:bg-red-600 transition flex items-center gap-2 shadow-lg shadow-red-600/30">
+            <i class="fa-solid fa-bolt"></i> Live Threat Sim
+          </a>
+          <a href="#client-roi-section" class="px-4 py-2.5 rounded-xl glass-panel text-white font-semibold text-xs sm:text-sm hover:bg-white/10 transition flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie"></i> Telemetry & ROI
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: INTERACTIVE 3D HARDWARE & SECURITY FABRIC EXPLORER        -->
+    <!-- =================================================================== -->
+    <div id="client-3d-section" class="space-y-4">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">Module 01 • Interactive 3D Hardware Twin</span>
+          <h2 class="font-display text-2xl font-bold text-white">Fortinet Security Fabric 3D Explorer</h2>
+        </div>
+
+        <!-- 3D Model Selector Buttons -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="select3DModel('fortigate')" id="btn-3d-fortigate" class="model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-black transition flex items-center gap-2">
+            <i class="fa-solid fa-fire-flame-curved"></i> FortiGate NGFW
+          </button>
+          <button onclick="select3DModel('fortiswitch')" id="btn-3d-fortiswitch" class="model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-gray-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-network-wired"></i> FortiSwitch 48P
+          </button>
+          <button onclick="select3DModel('fortiap')" id="btn-3d-fortiap" class="model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-gray-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-wifi"></i> FortiAP Wi-Fi 7
+          </button>
+          <button onclick="select3DModel('fabric')" id="btn-3d-fabric" class="model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-gray-300 hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project"></i> Full Security Fabric
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Stage + Interactive Callout Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 3D Viewport -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl overflow-hidden relative border-white/15">
+          <div id="three-canvas-container"></div>
+
+          <!-- Top-left Overlay Controls -->
+          <div class="absolute top-4 left-4 flex flex-wrap items-center gap-2 pointer-events-none">
+            <span class="px-3 py-1 rounded-lg bg-black/75 border border-white/15 text-[11px] font-mono text-cyan-300 backdrop-blur-md">
+              <i class="fa-solid fa-hand-pointer mr-1"></i> DRAG TO ROTATE • SCROLL TO ZOOM
+            </span>
+          </div>
+
+          <!-- Bottom Floating Camera & Hotspot Controls -->
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="hotspot-pills">
+              <!-- Populated dynamically per 3D model -->
+            </div>
+            <div class="flex gap-2">
+              <button onclick="toggleAutoRotate()" id="btn-autorotate" class="px-3 py-1.5 rounded-lg bg-black/80 border border-white/15 text-xs font-mono text-gray-200 hover:border-cyan-400 transition">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Auto-Spin: ON
+              </button>
+              <button onclick="reset3DCamera()" class="px-3 py-1.5 rounded-lg bg-black/80 border border-white/15 text-xs font-mono text-gray-200 hover:border-cyan-400 transition">
+                <i class="fa-solid fa-expand"></i> Reset View
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Callout Details Panel -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-6 flex flex-col justify-between border-white/15">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span id="model-badge" class="px-2.5 py-1 rounded-md bg-fortired/20 border border-fortired/40 text-fortired font-mono text-xs font-bold">
+                NEXT-GEN FIREWALL
+              </span>
+              <span class="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> ONLINE
+              </span>
+            </div>
+
+            <h3 id="model-title" class="font-display text-2xl font-bold text-white mb-2">FortiGate 200F Series</h3>
+            <p id="model-desc" class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-5">
+              Purpose-built enterprise NGFW powered by the FortiASIC NP7 and CP9 processors, delivering ultra-low latency threat protection and native SD-WAN.
+            </p>
+
+            <!-- Active Hotspot Highlight Box -->
+            <div class="p-4 rounded-xl bg-black/50 border border-cyan-500/30 mb-5">
+              <div class="text-[10px] font-mono text-cyan-400 uppercase mb-1">Selected Component / Feature</div>
+              <div id="hotspot-title" class="font-display font-bold text-white text-sm mb-1">FortiASIC SP5 / NP7 Security Engine</div>
+              <p id="hotspot-detail" class="text-xs text-gray-300 leading-relaxed">
+                Hardware-offloads SSL/TLS 1.3 deep packet inspection and IPS threat detection without slowing down enterprise SaaS applications.
+              </p>
+            </div>
+          </div>
+
+          <!-- Key Telemetry Specs -->
+          <div id="model-specs-grid" class="grid grid-cols-2 gap-2.5 pt-4 border-t border-white/10">
+            <div class="bg-white/5 p-3 rounded-xl">
+              <div class="text-[10px] font-mono text-gray-400">FIREWALL THROUGHPUT</div>
+              <div class="font-display font-bold text-white text-base">27 Gbps</div>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl">
+              <div class="text-[10px] font-mono text-gray-400">THREAT PROTECTION</div>
+              <div class="font-display font-bold text-cyan-400 text-base">3 Gbps</div>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl">
+              <div class="text-[10px] font-mono text-gray-400">10G SFP+ SLOTS</div>
+              <div class="font-display font-bold text-white text-base">4x 10GE</div>
+            </div>
+            <div class="bg-white/5 p-3 rounded-xl">
+              <div class="text-[10px] font-mono text-gray-400">RECOMMENDED USERS</div>
+              <div class="font-display font-bold text-emerald-400 text-base">150 – 500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: LIVE INTERACTIVE CYBERATTACK & PHISHING SIMULATOR         -->
+    <!-- =================================================================== -->
+    <div id="client-attack-section" class="space-y-4 pt-4">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-fortired uppercase tracking-wider">Module 02 • Real-Time Threat Simulation</span>
+          <h2 class="font-display text-2xl font-bold text-white">Interactive Cyberattack & Phishing Defense Lab</h2>
+        </div>
+
+        <!-- Defense Mode Toggle Switch -->
+        <div class="flex items-center gap-3 bg-black/70 p-1.5 rounded-xl border border-white/15">
+          <button onclick="setDefenseState(false)" id="btn-sim-unprotected" class="px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-gray-400">
+            <i class="fa-solid fa-triangle-exclamation"></i> Legacy / Unprotected
+          </button>
+          <button onclick="setDefenseState(true)" id="btn-sim-protected" class="px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-black shadow-lg shadow-emerald-500/20">
+            <i class="fa-solid fa-shield-halved"></i> FortiGate Protected
+          </button>
+        </div>
+      </div>
+
+      <!-- Attack Scenario Selector + Live Canvas Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Scenario Triggers (Left 4 cols) -->
+        <div class="lg:col-span-4 space-y-3">
+          <button onclick="triggerAttackScenario('phishing')" id="scen-btn-phishing" class="scen-card w-full text-left p-4 rounded-2xl glass-panel border-cyan-400/60 bg-white/5 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-mono text-cyan-400 font-bold">SCENARIO 01</span>
+              <i class="fa-solid fa-envelope-open-text text-cyan-400"></i>
+            </div>
+            <h4 class="font-display font-bold text-white text-base">Spear-Phishing & C2 Payload</h4>
+            <p class="text-xs text-gray-400 mt-1">Employee clicks a spoofed invoice link attempting to download a Trojan and beacon to a Command & Control server.</p>
+          </button>
+
+          <button onclick="triggerAttackScenario('ransomware')" id="scen-btn-ransomware" class="scen-card w-full text-left p-4 rounded-2xl glass-panel hover:bg-white/5 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-mono text-amber-400 font-bold">SCENARIO 02</span>
+              <i class="fa-solid fa-skull-crossbones text-amber-400"></i>
+            </div>
+            <h4 class="font-display font-bold text-white text-base">Ransomware Lateral Spread</h4>
+            <p class="text-xs text-gray-400 mt-1">Infected laptop tries to spread across internal VLANs via SMB exploit to encrypt HR & Finance servers.</p>
+          </button>
+
+          <button onclick="triggerAttackScenario('ddos')" id="scen-btn-ddos" class="scen-card w-full text-left p-4 rounded-2xl glass-panel hover:bg-white/5 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-mono text-fortired font-bold">SCENARIO 03</span>
+              <i class="fa-solid fa-burst text-fortired"></i>
+            </div>
+            <h4 class="font-display font-bold text-white text-base">Encrypted SSL Exploit & DDoS Flood</h4>
+            <p class="text-xs text-gray-400 mt-1">Botnet floods WAN interface with malicious HTTPS traffic hiding SQL injection payloads.</p>
+          </button>
+
+          <button onclick="replayAttack()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-mono font-bold text-white transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play text-cyan-400"></i> RE-RUN SIMULATION PACKETS
+          </button>
+        </div>
+
+        <!-- Animated Network Simulation Canvas (Right 8 cols) -->
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 sm:p-6 flex flex-col justify-between border-white/15">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span id="sim-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="sim-status-banner" class="font-mono text-xs font-bold text-emerald-400">ACTIVE DEFENSE: FORTIGUARD AI + FORTISWITCH SEGMENTATION</span>
+            </div>
+            <span class="text-[11px] font-mono text-gray-400">REAL-TIME PACKET FLOW</span>
+          </div>
+
+          <div class="relative w-full h-64 sm:h-72 rounded-xl bg-[#090b10] border border-white/10 overflow-hidden">
+            <canvas id="attack-sim-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Live SOC Event Log Readout -->
+          <div class="mt-4 p-3.5 rounded-xl bg-black/70 border border-white/10 font-mono text-xs space-y-1.5" id="sim-console-log">
+            <div class="text-gray-400">[00:00.12] Monitoring enterprise traffic perimeter...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: LIVE TELEMETRY GRAPHS & INTERACTIVE ROI CALCULATOR        -->
+    <!-- =================================================================== -->
+    <div id="client-roi-section" class="space-y-6 pt-4 pb-12">
+      <div>
+        <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Module 03 • Empirical Benchmarks & Business Value</span>
+        <h2 class="font-display text-2xl font-bold text-white">Performance Telemetry & TCO Consolidation Calculator</h2>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Chart 1: ASIC Throughput Comparison -->
+        <div class="glass-panel rounded-2xl p-6 border-white/15">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-white text-lg">SSL Inspection & Threat Throughput (Gbps)</h3>
+              <p class="text-xs text-gray-400">FortiASIC Hardware Acceleration vs. Legacy Software-CPU Firewalls</p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-fortired/15 text-fortired font-mono text-xs font-bold">4.8x FASTER</span>
+          </div>
+          <div class="h-64">
+            <canvas id="throughputChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Enterprise Attack Vectors Blocked -->
+        <div class="glass-panel rounded-2xl p-6 border-white/15">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-white text-lg">Blocked Enterprise Threat Vectors</h3>
+              <p class="text-xs text-gray-400">FortiGuard Labs Global AI Telemetry Distribution</p>
+            </div>
+            <span class="px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold">99.8% BLOCK RATE</span>
+          </div>
+          <div class="h-64">
+            <canvas id="threatVectorChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive ROI & Consolidation Calculator -->
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 border-white/15">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <div class="lg:col-span-6 space-y-6">
+            <div>
+              <span class="text-xs font-mono text-cyan-400 uppercase">Interactive Executive Modeler</span>
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Consolidate Firewall, SD-WAN & Switching</h3>
+              <p class="text-xs sm:text-sm text-gray-400 mt-1">Adjust your organization's scale to calculate 3-year operational savings by replacing fragmented point products with the Fortinet Security Fabric.</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-2">
+                <span class="text-gray-300">TOTAL EMPLOYEES / ENDPOINTS</span>
+                <span id="roi-users-val" class="text-white font-bold text-sm">250 Users</span>
+              </div>
+              <input type="range" id="roi-users-slider" min="50" max="2000" step="50" value="250" oninput="updateROICalculator()" class="w-full">
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-2">
+                <span class="text-gray-300">BRANCH OFFICES / SITES</span>
+                <span id="roi-branches-val" class="text-white font-bold text-sm">4 Sites</span>
+              </div>
+              <input type="range" id="roi-branches-slider" min="1" max="30" step="1" value="4" oninput="updateROICalculator()" class="w-full">
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-black/60 border border-emerald-500/30">
+              <div class="text-xs font-mono text-emerald-400 mb-1">ESTIMATED 3-YEAR TCO SAVINGS</div>
+              <div id="roi-savings-output" class="font-display text-3xl font-bold text-white">$142,000</div>
+              <div class="text-[11px] text-gray-400 mt-1">Eliminates separate SD-WAN & switch licenses</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-black/60 border border-cyan-500/30">
+              <div class="text-xs font-mono text-cyan-400 mb-1">MPLS TO SD-WAN COST REDUCTION</div>
+              <div id="roi-wan-output" class="font-display text-3xl font-bold text-white">62%</div>
+              <div class="text-[11px] text-gray-400 mt-1">Direct broadband/5G breakout with SLA steering</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-black/60 border border-white/10">
+              <div class="text-xs font-mono text-gray-400 mb-1">RECOMMENDED CORE APPLIANCE</div>
+              <div id="roi-model-output" class="font-display text-xl font-bold text-fortired">FortiGate 200F HA</div>
+              <div class="text-[11px] text-gray-400 mt-1">+ FortiSwitch 148F-FPOE</div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-black/60 border border-white/10">
+              <div class="text-xs font-mono text-gray-400 mb-1">IT ADMIN TIME SAVED</div>
+              <div id="roi-hours-output" class="font-display text-xl font-bold text-white">18 hrs / week</div>
+              <div class="text-[11px] text-gray-400 mt-1">Single-pane-of-glass FortiOS management</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- BRAND & BRIEFING CUSTOMIZER MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div id="brand-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border border-white/20 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-lg font-bold text-white">Customize Briefing Profile</h3>
+        <button onclick="closeBrandModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-gray-400 mb-4">Tailor the portal with your company identity and the prospective client's name before starting your presentation.</p>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">YOUR COMPANY NAME</label>
+          <input type="text" id="input-company-name" value="APEX CYBER SOLUTIONS" class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-fortired">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">PRESENTER / ARCHITECT NAME</label>
+          <input type="text" id="input-presenter-name" value="Lead Solutions Architect" class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-fortired">
+        </div>
+        <div>
+          <label class="block text-xs font-mono text-gray-300 mb-1">PROSPECTIVE CLIENT NAME</label>
+          <input type="text" id="input-client-name" value="Global Enterprise Corp" class="w-full px-3.5 py-2 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-fortired">
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button onclick="closeBrandModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:bg-white/10">Cancel</button>
+        <button onclick="saveBrandSettings()" class="px-5 py-2 rounded-xl bg-fortired hover:bg-red-600 text-xs font-semibold text-white">Apply Branding</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (DATA, 3D ENGINE, SIMULATOR, CHARTS)                -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. STATE & BRANDING MANAGEMENT
+    // -----------------------------------------------------------------------
+    const appState = {
+      mode: 'landing', // 'landing' | 'admin' | 'client'
+      adminTab: 'hardware',
+      companyName: 'APEX CYBER SOLUTIONS',
+      presenterName: 'Lead Solutions Architect',
+      clientName: 'Global Enterprise Corp',
+      current3DModel: 'fortigate',
+      autoRotate: true,
+      simProtected: true,
+      simScenario: 'phishing'
+    };
+
+    function openBrandModal() {
+      document.getElementById('brand-modal').classList.remove('hidden');
+    }
+    function closeBrandModal() {
+      document.getElementById('brand-modal').classList.add('hidden');
+    }
+    function saveBrandSettings() {
+      appState.companyName = document.getElementById('input-company-name').value.trim() || 'APEX CYBER SOLUTIONS';
+      appState.presenterName = document.getElementById('input-presenter-name').value.trim() || 'Solutions Architect';
+      appState.clientName = document.getElementById('input-client-name').value.trim() || 'Enterprise Client';
+
+      document.getElementById('landing-company-title').textContent = appState.companyName;
+      document.getElementById('nav-company-name').textContent = appState.companyName;
+      document.getElementById('nav-presenter-name').textContent = appState.presenterName;
+      document.getElementById('nav-client-name').textContent = appState.clientName;
+      document.getElementById('client-hero-name').textContent = appState.clientName;
+      closeBrandModal();
+    }
+
+    function returnToLanding() {
+      appState.mode = 'landing';
+      document.getElementById('top-navbar').classList.add('hidden');
+      document.getElementById('landing-view').classList.remove('hidden');
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('client-view').classList.add('hidden');
+    }
+
+    function switchMode(targetMode) {
+      appState.mode = targetMode;
+      document.getElementById('landing-view').classList.add('hidden');
+      document.getElementById('top-navbar').classList.remove('hidden');
+
+      const btnAdmin = document.getElementById('btn-switch-admin');
+      const btnClient = document.getElementById('btn-switch-client');
+
+      if (targetMode === 'admin') {
+        document.getElementById('admin-view').classList.remove('hidden');
+        document.getElementById('client-view').classList.add('hidden');
+        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2 bg-fortired text-white shadow';
+        btnClient.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2 text-gray-400 hover:text-white';
+      } else {
+        document.getElementById('admin-view').classList.add('hidden');
+        document.getElementById('client-view').classList.remove('hidden');
+        btnClient.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2 bg-cyan-500 text-black shadow';
+        btnAdmin.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all flex items-center gap-2 text-gray-400 hover:text-white';
+        
+        // Ensure 3D & charts resize properly once visible
+        setTimeout(() => {
+          onWindowResize();
+          initCharts();
+          resizeAttackCanvas();
+        }, 60);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. ADMIN MODE DATA & RENDERERS
+    // -----------------------------------------------------------------------
+    const hardwareData = [
+      {
+        tier: 'ENTRY / BRANCH',
+        name: 'FortiGate 40F / 60F',
+        asic: 'FortiASIC SoC4',
+        users: '10 – 75 Users',
+        fwThroughput: '5 Gbps / 10 Gbps',
+        threatThroughput: '600 Mbps / 700 Mbps',
+        ports: '5x–10x GE RJ45 (WAN, DMZ, Internal)',
+        pitch: 'Ideal for retail stores, clinics, and branch offices. Replaces router, firewall, and SD-WAN appliance in one silent fanless desktop unit.'
+      },
+      {
+        tier: 'MID-ENTERPRISE',
+        name: 'FortiGate 100F / 200F',
+        asic: 'SoC4 (100F) / NP7 + CP9 (200F)',
+        users: '100 – 500 Users',
+        fwThroughput: '20 Gbps / 27 Gbps',
+        threatThroughput: '1 Gbps / 3 Gbps',
+        ports: '18x GE RJ45 + 4x 10G SFP+ Fiber',
+        pitch: 'The #1 corporate headquarters workhorse. Redundant dual power supplies, 10G fiber uplinks, and full SSL deep inspection without user slowdown.'
+      },
+      {
+        tier: 'DATA CENTER / CAMPUS',
+        name: 'FortiGate 600F / 1800F',
+        asic: 'Dual NP7 + CP9',
+        users: '1,000 – 10,000+ Users',
+        fwThroughput: '139 Gbps / 198 Gbps',
+        threatThroughput: '10.5 Gbps / 15 Gbps',
+        ports: '25G SFP28 & 100G QSFP28',
+        pitch: 'Built for high-density campuses and data centers requiring ultra-low 3-microsecond latency and massive VXLAN internal segmentation.'
+      },
+      {
+        tier: 'SECURE SWITCHING',
+        name: 'FortiSwitch 124F / 148F-FPOE',
+        asic: 'FortiLink Integrated',
+        users: '24 or 48 Access Ports',
+        fwThroughput: '104 Gbps – 176 Gbps Switching',
+        threatThroughput: '740W Full PoE+ Budget',
+        ports: '24/48x GE PoE+ + 4x 10G SFP+',
+        pitch: 'Managed directly inside the FortiGate UI via FortiLink—zero separate switch license! Quarantines infected devices at the switch port automatically.'
+      },
+      {
+        tier: 'ENTERPRISE WI-FI',
+        name: 'FortiAP 231G / 431G (Wi-Fi 6E/7)',
+        asic: 'Dedicated Scanning Radio',
+        users: 'High-Density Office / Warehouse',
+        fwThroughput: 'Tri-Band 2.4 / 5 / 6 GHz',
+        threatThroughput: 'WIDS / Rogue AP Detection',
+        ports: '2.5G / 5G Multi-Gig PoE',
+        pitch: 'Extends firewall policies right to the wireless edge. Includes a dedicated security radio that scans for rogue access points 24/7.'
+      },
+      {
+        tier: 'CENTRAL ANALYTICS',
+        name: 'FortiAnalyzer & FortiManager',
+        asic: 'AI-Driven SOC Automation',
+        users: 'Single-Pane Orchestration',
+        fwThroughput: 'Automated Playbooks',
+        threatThroughput: 'Compliance & Audit Reports',
+        ports: 'VM / Hardware / FortiCloud',
+        pitch: 'Gives executives clean compliance reports (ISO 27001, HIPAA, PCI-DSS) and allows 1 engineer to push policies to 500 branches in seconds.'
+      }
+    ];
+
+    const glossaryData = [
+      {
+        cat: 'infra',
+        badge: 'INFRASTRUCTURE',
+        title: 'Next-Generation Firewall (NGFW)',
+        icon: 'fa-fire-flame-curved',
+        color: 'text-fortired',
+        summary: 'Unlike legacy firewalls that only check IP addresses and ports (Layer 3/4), an NGFW inspects inside encrypted packets at Layer 7 (Applications, Users, Malware, IPS).',
+        fortinetEdge: 'FortiGate uses FortiASIC chips to inspect HTTPS/SSL traffic at multi-gigabit speeds without bottlenecking your internet.'
+      },
+      {
+        cat: 'infra',
+        badge: 'INFRASTRUCTURE',
+        title: 'Managed Switches & VLAN Segmentation',
+        icon: 'fa-network-wired',
+        color: 'text-cyan-400',
+        summary: 'Switches connect computers, printers, cameras, and servers inside your building. VLANs divide one physical network into isolated virtual zones (e.g., Guest Wi-Fi cannot talk to Finance Servers).',
+        fortinetEdge: 'With FortiLink, FortiGate acts as the switch controller—applying firewall rules to internal East-West switch traffic.'
+      },
+      {
+        cat: 'infra',
+        badge: 'INFRASTRUCTURE',
+        title: 'Secure SD-WAN (Software-Defined WAN)',
+        icon: 'fa-route',
+        color: 'text-emerald-400',
+        summary: 'Replaces expensive private MPLS circuits with dual commodity internet lines (Fiber + 5G). Continuously measures latency and packet loss to steer voice/video calls cleanly.',
+        fortinetEdge: 'Built natively into every FortiGate at ZERO extra license cost—saving companies 40–65% on telecom bills.'
+      },
+      {
+        cat: 'infra',
+        badge: 'INFRASTRUCTURE',
+        title: 'Zero Trust Network Access (ZTNA)',
+        icon: 'fa-user-shield',
+        color: 'text-purple-400',
+        summary: 'Replaces legacy VPNs. Instead of giving a remote user access to the entire office network once connected, ZTNA verifies user identity + device health before every single app request.',
+        fortinetEdge: 'Included natively in FortiOS and FortiClient—no separate ZTNA gateway hardware required.'
+      },
+      {
+        cat: 'attack',
+        badge: 'CYBER THREAT',
+        title: 'Phishing & Spear-Phishing',
+        icon: 'fa-fish-fins',
+        color: 'text-amber-400',
+        summary: 'Attackers send deceptive emails mimicking Microsoft 365, banks, or executives to steal credentials or trick employees into clicking malicious links.',
+        fortinetEdge: 'FortiMail + FortiGuard DNS/Web Filtering blocks newly registered malicious domains in milliseconds, even if a user clicks the link.'
+      },
+      {
+        cat: 'attack',
+        badge: 'CYBER THREAT',
+        title: 'Ransomware & Lateral Movement',
+        icon: 'fa-biohazard',
+        color: 'text-fortired',
+        summary: 'Malware enters via one laptop, spreads silently across internal switches (lateral movement), steals backups, and encrypts every company server for ransom.',
+        fortinetEdge: 'FortiSandbox detonates zero-day files in an isolated VM, while FortiSwitch automatically quarantines infected ports.'
+      },
+      {
+        cat: 'attack',
+        badge: 'CYBER THREAT',
+        title: 'DDoS (Distributed Denial of Service)',
+        icon: 'fa-burst',
+        color: 'text-rose-400',
+        summary: 'Thousands of hijacked botnet devices flood your public IP address with junk traffic to overwhelm your firewall CPU and knock your business offline.',
+        fortinetEdge: 'FortiGate NP7 processors drop volumetric flood packets in hardware silicon before they ever reach the main CPU.'
+      },
+      {
+        cat: 'attack',
+        badge: 'CYBER THREAT',
+        title: 'Man-in-the-Middle (MitM) & SSL Exploits',
+        icon: 'fa-user-secret',
+        color: 'text-cyan-300',
+        summary: 'Over 92% of modern malware hides inside encrypted HTTPS traffic. Firewalls that do not decrypt SSL are completely blind to incoming attacks.',
+        fortinetEdge: 'FortiGate CP9 Content Processors decrypt, inspect, and re-encrypt TLS 1.3 traffic at wire speed.'
+      }
+    ];
+
+    const qaData = [
+      {
+        tag: 'COMPETITIVE',
+        q: '“Why should we choose FortiGate over Palo Alto Networks or Cisco?”',
+        meaning: 'The client wants to know if Fortinet is enterprise-grade and why it is a smarter architectural investment.',
+        answer: '“Palo Alto and Cisco rely heavily on general-purpose x86 CPUs and separate acquisitions stitched together. Fortinet designs custom FortiASIC processors that deliver 3x–5x higher SSL inspection throughput per dollar. Plus, SD-WAN, ZTNA, and FortiSwitch controller capabilities are built natively into FortiOS with zero hidden feature licenses.”'
+      },
+      {
+        tag: 'TECHNICAL',
+        q: '“What is SSL Inspection, and won’t turning it on slow down our internet?”',
+        meaning: 'They have heard horror stories from other vendors where enabling HTTPS decryption crippled network speeds.',
+        answer: '“Over 90% of ransomware hides inside encrypted HTTPS traffic—without SSL inspection, a firewall is blind. On CPU-based firewalls, turning it on drops speed by 70%. Because FortiGate has a dedicated CP9 Content Processor chip just for encryption math, you get full visibility with near-zero latency impact.”'
+      },
+      {
+        tag: 'NETWORKING',
+        q: '“We already have Cisco/Aruba switches. Why replace them with FortiSwitch?”',
+        meaning: 'They want to know the operational and security benefit of unifying switching with the firewall.',
+        answer: '“Traditional switches are blind to malware—if one laptop gets infected, the switch lets ransomware spread to every other port. When you connect FortiSwitch via FortiLink, your FortiGate manages the switch ports as an extension of the firewall, automatically isolating compromised devices and eliminating separate switch management licenses.”'
+      },
+      {
+        tag: 'BUDGET / ROI',
+        q: '“Can FortiGate really replace our expensive MPLS lines between branches?”',
+        meaning: 'The CFO/IT Director wants hard cost savings without sacrificing Zoom/Teams call quality.',
+        answer: '“Yes. Every FortiGate includes enterprise-grade Secure SD-WAN out of the box. You can combine two affordable business fiber/5G lines; FortiGate continuously tests jitter and packet loss every millisecond and automatically steers voice/ERP traffic over the healthiest path—typically cutting WAN costs by 50–65%.”'
+      },
+      {
+        tag: 'SECURITY',
+        q: '“How does Fortinet stop brand-new ‘Zero-Day’ phishing or ransomware attacks?”',
+        meaning: 'They know traditional signature antivirus only stops yesterday’s viruses.',
+        answer: '“FortiGuard Labs analyzes over 100 billion security events daily using AI/ML. Unknown attachments are automatically routed to FortiSandbox, where they are detonated in a safe virtual environment within seconds—blocking zero-day payloads before they ever reach an employee’s inbox or endpoint.”'
+      }
+    ];
+
+    const quizQuestions = [
+      {
+        q: '1. Which custom Fortinet processor specifically accelerates SSL/TLS decryption and IPS content inspection?',
+        options: ['Intel Xeon E5', 'FortiASIC CP9 (Content Processor)', 'Standard NIC Controller'],
+        correct: 1
+      },
+      {
+        q: '2. What protocol allows FortiGate to manage FortiSwitch units directly from the firewall interface with zero extra licensing?',
+        options: ['FortiLink', 'Spanning Tree Only', 'Telnet Bridge'],
+        correct: 0
+      },
+      {
+        q: '3. Approximately what percentage of modern malware hides inside encrypted HTTPS (SSL/TLS) traffic?',
+        options: ['15%', '45%', 'Over 90%'],
+        correct: 2
+      },
+      {
+        q: '4. A client has 250 employees and wants 10G SFP+ fiber uplinks plus 3 Gbps Threat Protection throughput. Which model fits best?',
+        options: ['FortiGate 40F', 'FortiGate 200F', 'FortiAP 231G'],
+        correct: 1
+      },
+      {
+        q: '5. How does FortiGate Secure SD-WAN protect voice/video calls over dual commodity internet lines?',
+        options: ['It turns off encryption', 'It monitors latency, jitter, and packet loss per app and steers traffic dynamically', 'It blocks all UDP packets'],
+        correct: 1
+      }
+    ];
+
+    function setAdminTab(tab) {
+      appState.adminTab = tab;
+      ['hardware', 'glossary', 'qa', 'quiz'].forEach(t => {
+        document.getElementById(`admin-sec-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`admin-tab-${t}`);
+        btn.className = 'admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold glass-panel text-gray-300 hover:text-white transition';
+      });
+      document.getElementById(`admin-sec-${tab}`).classList.remove('hidden');
+      document.getElementById(`admin-tab-${tab}`).className = 'admin-subtab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-fortired text-white transition';
+    }
+
+    function explainPort(title, desc) {
+      document.getElementById('port-anatomy-readout').innerHTML = `<strong class="text-white">${title}:</strong> ${desc}`;
+    }
+
+    function renderHardwareCards() {
+      const grid = document.getElementById('hardware-cards-grid');
+      grid.innerHTML = hardwareData.map(item => `
+        <div class="glass-panel glass-panel-hover rounded-2xl p-5 flex flex-col justify-between border-white/10">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/10 text-gray-300">${item.tier}</span>
+              <span class="text-[11px] font-mono text-fortired font-semibold">${item.asic}</span>
+            </div>
+            <h4 class="font-display text-lg font-bold text-white mb-3">${item.name}</h4>
+            <div class="space-y-1.5 text-xs mb-4 bg-black/40 p-3 rounded-xl border border-white/5 font-mono">
+              <div class="flex justify-between"><span class="text-gray-400">Sizing:</span><span class="text-white">${item.users}</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">Throughput:</span><span class="text-cyan-300">${item.fwThroughput}</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">NGFW/Threat:</span><span class="text-emerald-400">${item.threatThroughput}</span></div>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed mb-3">${item.pitch}</p>
+          </div>
+          <div class="pt-3 border-t border-white/10 text-[11px] font-mono text-gray-400">
+            <i class="fa-solid fa-plug text-gray-500 mr-1"></i> ${item.ports}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderGlossary(filter = 'all') {
+      const grid = document.getElementById('glossary-grid');
+      const items = filter === 'all' ? glossaryData : glossaryData.filter(g => g.cat === filter);
+      grid.innerHTML = items.map(g => `
+        <div class="glass-panel rounded-2xl p-5 border-white/10">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded bg-white/10 text-gray-300">${g.badge}</span>
+            <i class="fa-solid ${g.icon} ${g.color} text-lg"></i>
+          </div>
+          <h4 class="font-display text-lg font-bold text-white mb-2">${g.title}</h4>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed mb-4">${g.summary}</p>
+          <div class="p-3 rounded-xl bg-black/50 border border-white/10 text-xs">
+            <span class="font-mono font-bold text-fortired uppercase block mb-1">How Fortinet Solves It:</span>
+            <span class="text-gray-200">${g.fortinetEdge}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterGlossary(cat) {
+      document.querySelectorAll('.gloss-filter').forEach(b => {
+        b.className = 'gloss-filter px-3 py-1.5 rounded-lg text-xs font-semibold glass-panel text-gray-300';
+      });
+      event.target.className = 'gloss-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-black';
+      renderGlossary(cat);
+    }
+
+    function renderQAList() {
+      const query = (document.getElementById('qa-search-input')?.value || '').toLowerCase();
+      const filtered = qaData.filter(item =>
+        item.q.toLowerCase().includes(query) ||
+        item.answer.toLowerCase().includes(query) ||
+        item.tag.toLowerCase().includes(query)
+      );
+      const container = document.getElementById('qa-accordion-list');
+      container.innerHTML = filtered.map((item, idx) => `
+        <div class="glass-panel rounded-2xl p-5 border-white/10">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="px-2 py-0.5 rounded bg-fortired/20 text-fortired font-mono text-[10px] font-bold">${item.tag}</span>
+            <span class="text-xs font-mono text-gray-400">QUESTION #${idx + 1}</span>
+          </div>
+          <h4 class="font-display text-base sm:text-lg font-bold text-white mb-2">${item.q}</h4>
+          <p class="text-xs text-amber-300/90 mb-3"><i class="fa-solid fa-lightbulb mr-1.5"></i><strong>What they really mean:</strong> ${item.meaning}</p>
+          <div class="p-4 rounded-xl bg-black/60 border-l-2 border-emerald-400 text-xs sm:text-sm text-gray-200 leading-relaxed">
+            <span class="font-mono text-[10px] text-emerald-400 uppercase font-bold block mb-1">Winning Architect Response:</span>
+            ${item.answer}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let userQuizAnswers = {};
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((qObj, qIdx) => `
+        <div class="p-4 rounded-xl bg-black/40 border border-white/10">
+          <div class="font-semibold text-sm text-white mb-3">${qObj.q}</div>
+          <div class="space-y-2">
+            ${qObj.options.map((opt, oIdx) => {
+              const chosen = userQuizAnswers[qIdx];
+              let btnStyle = 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10';
+              if (chosen !== undefined) {
+                if (oIdx === qObj.correct) btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-300 font-semibold';
+                else if (chosen === oIdx) btnStyle = 'bg-red-500/20 border-red-400 text-red-300';
+              }
+              return `
+                <button onclick="answerQuiz(${qIdx}, ${oIdx})" class="w-full text-left px-3.5 py-2.5 rounded-lg border text-xs transition ${btnStyle}">
+                  ${opt}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userQuizAnswers[qIdx] = oIdx;
+      let score = 0;
+      quizQuestions.forEach((q, i) => {
+        if (userQuizAnswers[i] === q.correct) score++;
+      });
+      document.getElementById('quiz-score-display').textContent = `${score} / ${quizQuestions.length}`;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userQuizAnswers = {};
+      document.getElementById('quiz-score-display').textContent = `0 / ${quizQuestions.length}`;
+      renderQuiz();
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. CLIENT MODE: THREE.JS 3D INTERACTIVE HARDWARE & FABRIC EXPLORER
+    // -----------------------------------------------------------------------
+    let scene, camera, renderer, currentGroup, fabricPackets = [];
+    let isDragging = false, prevMouse = { x: 0, y: 0 };
+    let targetRotation = { x: 0.28, y: -0.45 };
+    let currentRotation = { x: 0.28, y: -0.45 };
+    let targetZoom = 7.2;
+
+    const modelCatalog = {
+      fortigate: {
+        badge: 'NEXT-GEN FIREWALL',
+        title: 'FortiGate 200F Series',
+        desc: '1U Rackmount Enterprise Firewall powered by custom FortiASIC NP7 & CP9 chips. Delivers wire-speed SSL inspection, IPS, and built-in Secure SD-WAN.',
+        specs: [
+          { label: 'FIREWALL THROUGHPUT', val: '27 Gbps', color: 'text-white' },
+          { label: 'THREAT PROTECTION', val: '3 Gbps', color: 'text-cyan-400' },
+          { label: '10G SFP+ SLOTS', val: '4x 10GE', color: 'text-white' },
+          { label: 'OPTIMAL SIZING', val: '150–500 Users', color: 'text-emerald-400' }
+        ],
+        hotspots: [
+          { name: 'FortiASIC NP7/CP9', detail: 'Dedicated security silicon inside the chassis offloads SSL decryption and IPS so throughput never degrades.' },
+          { name: 'Dual WAN SD-WAN', detail: 'Ports WAN1/WAN2 continuously monitor ISP latency and automatically steer VoIP/SaaS over the cleanest path.' },
+          { name: '10G SFP+ Fiber Cages', detail: 'High-speed 10Gbps optical uplinks connect directly to core FortiSwitch stacks without congestion.' },
+          { name: 'Active-Passive HA', detail: 'Dedicated HA heartbeat ports synchronize session tables in real time for sub-second hardware failover.' }
+        ]
+      },
+      fortiswitch: {
+        badge: 'SECURE ACCESS SWITCH',
+        title: 'FortiSwitch 148F-FPOE',
+        desc: '48-Port Gigabit PoE+ Enterprise Switch managed directly inside the FortiGate interface via FortiLink—turning every access port into a Zero-Trust security checkpoint.',
+        specs: [
+          { label: 'SWITCHING CAPACITY', val: '176 Gbps', color: 'text-white' },
+          { label: 'POE+ POWER BUDGET', val: '740 Watts', color: 'text-cyan-400' },
+          { label: 'UPLINK PORTS', val: '4x 10G SFP+', color: 'text-white' },
+          { label: 'LICENSE COST', val: '$0 (FortiLink)', color: 'text-emerald-400' }
+        ],
+        hotspots: [
+          { name: '48x PoE+ Access Ports', detail: 'Delivers up to 30W per port to power FortiAP Wi-Fi 7 access points, IP phones, and security cameras.' },
+          { name: 'FortiLink NAC Isolation', detail: 'If malware is detected on a workstation, FortiGate commands FortiSwitch to quarantine that exact port in milliseconds.' },
+          { name: '4x 10G SFP+ Uplinks', detail: 'Non-blocking optical uplinks ensure full line-rate performance back to the core FortiGate.' }
+        ]
+      },
+      fortiap: {
+        badge: 'ENTERPRISE WI-FI 7',
+        title: 'FortiAP 431G Tri-Band',
+        desc: 'High-density ceiling/wall Wi-Fi 6E/7 Access Point with a dedicated 4th scanning radio for continuous rogue AP detection and Zero-Trust wireless segmentation.',
+        specs: [
+          { label: 'WIRELESS STANDARD', val: 'Wi-Fi 6E / 7', color: 'text-white' },
+          { label: 'RADIO ARCHITECTURE', val: 'Tri-Band + Scan', color: 'text-cyan-400' },
+          { label: 'UPLINK INTERFACE', val: '2x 2.5G PoE', color: 'text-white' },
+          { label: 'SECURITY ENGINE', val: 'Integrated WIDS', color: 'text-emerald-400' }
+        ],
+        hotspots: [
+          { name: 'Dedicated Security Radio', detail: 'Continuously scans airspace for evil-twin hotspots and wireless intrusions without slowing client Wi-Fi.' },
+          { name: '6GHz Ultra-Wide Channels', detail: 'Eliminates office interference with clean 6GHz spectrum for AR/VR, 4K video, and high-density floors.' },
+          { name: 'Tunnel & Bridge Modes', detail: 'Inspects wireless employee and IoT traffic directly through FortiGate firewall policies.' }
+        ]
+      },
+      fabric: {
+        badge: 'UNIFIED ARCHITECTURE',
+        title: 'Fortinet Security Fabric',
+        desc: 'Live 3D topology showing automated telemetry and packet flow across WAN Internet -> FortiGate NGFW -> FortiSwitch Core -> FortiAP & Enterprise Endpoints.',
+        specs: [
+          { label: 'THREAT RESPONSE', val: '< 1 Second', color: 'text-emerald-400' },
+          { label: 'VISIBILITY', val: '100% End-to-End', color: 'text-cyan-400' },
+          { label: 'MANAGEMENT', val: 'Single FortiOS', color: 'text-white' },
+          { label: 'API INTEGRATIONS', val: '400+ Ecosystem', color: 'text-white' }
+        ],
+        hotspots: [
+          { name: 'Perimeter Inspection', detail: 'FortiGate blocks inbound exploits, DDoS floods, and malicious C2 domains at the WAN edge.' },
+          { name: 'East-West Segmentation', detail: 'FortiSwitch enforces VLAN isolation so threats cannot move laterally between departments.' },
+          { name: 'Wireless Edge Control', detail: 'FortiAP authenticates corporate vs. IoT devices seamlessly under one unified policy.' }
+        ]
+      }
+    };
+
+    function initThreeJS() {
+      const container = document.getElementById('three-canvas-container');
+      if (!container || renderer) return;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 1.8, targetZoom);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Studio Lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      keyLight.position.set(5, 8, 6);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x00f0ff, 0.7);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      const redAccentLight = new THREE.PointLight(0xee3124, 0.8, 12);
+      redAccentLight.position.set(-3, 1.5, 3);
+      scene.add(redAccentLight);
+
+      // Subtle floor grid
+      const gridHelper = new THREE.GridHelper(14, 28, 0x263042, 0x131722);
+      gridHelper.position.y = -1.1;
+      scene.add(gridHelper);
+
+      // Build initial FortiGate 3D model
+      build3DAppliance('fortigate');
+      updateModelMetadata('fortigate');
+
+      // Pointer / Touch Drag Controls
+      const dom = renderer.domElement;
+      dom.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevMouse.x;
+        const dy = e.clientY - prevMouse.y;
+        targetRotation.y += dx * 0.008;
+        targetRotation.x = Math.max(-0.6, Math.min(0.9, targetRotation.x + dy * 0.006));
+        prevMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      // Touch support for iPad/mobile
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+      dom.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevMouse.x;
+        const dy = e.touches[0].clientY - prevMouse.y;
+        targetRotation.y += dx * 0.01;
+        targetRotation.x = Math.max(-0.6, Math.min(0.9, targetRotation.x + dy * 0.008));
+        prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      dom.addEventListener('touchend', () => { isDragging = false; });
+
+      // Zoom wheel
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        targetZoom = Math.max(4.2, Math.min(11.5, targetZoom + e.deltaY * 0.004));
+      }, { passive: false });
+
+      window.addEventListener('resize', onWindowResize);
+      animate3D();
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('three-canvas-container');
+      if (!container || !renderer || !camera) return;
+      if (container.clientWidth === 0) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }
+
+    function build3DAppliance(type) {
+      if (currentGroup) scene.remove(currentGroup);
+      fabricPackets = [];
+      currentGroup = new THREE.Group();
+
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1b202c, metalness: 0.75, roughness: 0.28 });
+      const silverFace = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6, roughness: 0.35 });
+      const fortiRedMat = new THREE.MeshStandardMaterial({ color: 0xee3124, metalness: 0.3, roughness: 0.4, emissive: 0x440804 });
+      const ledGreen = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+      const ledCyan = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
+      const portDark = new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.5, roughness: 0.5 });
+
+      if (type === 'fortigate') {
+        // 1U Rackmount Chassis
+        const body = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 2.5), darkMetal);
+        currentGroup.add(body);
+
+        // Front Silver Bezel
+        const bezel = new THREE.Mesh(new THREE.BoxGeometry(4.42, 0.52, 0.08), silverFace);
+        bezel.position.set(0, 0, 1.24);
+        currentGroup.add(bezel);
+
+        // Signature Fortinet Red Accent Bar on left
+        const redStripe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.53, 0.1), fortiRedMat);
+        redStripe.position.set(-2.12, 0, 1.25);
+        currentGroup.add(redStripe);
+
+        // Rack Ears
+        const earGeo = new THREE.BoxGeometry(0.28, 0.52, 0.05);
+        const leftEar = new THREE.Mesh(earGeo, darkMetal);
+        leftEar.position.set(-2.34, 0, 1.22);
+        const rightEar = new THREE.Mesh(earGeo, darkMetal);
+        rightEar.position.set(2.34, 0, 1.22);
+        currentGroup.add(leftEar, rightEar);
+
+        // Status LEDs
+        for (let i = 0; i < 4; i++) {
+          const led = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), i === 3 ? ledCyan : ledGreen);
+          led.position.set(-1.85, 0.14 - i * 0.09, 1.29);
+          currentGroup.add(led);
+        }
+
+        // 16 RJ45 Ports (2 rows x 8 cols)
+        const portGeo = new THREE.BoxGeometry(0.16, 0.13, 0.06);
+        for (let col = 0; col < 8; col++) {
+          for (let row = 0; row < 2; row++) {
+            const p = new THREE.Mesh(portGeo, portDark);
+            p.position.set(-1.3 + col * 0.23, 0.09 - row * 0.18, 1.28);
+            currentGroup.add(p);
+
+            const linkLed = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.02), ledGreen);
+            linkLed.position.set(-1.3 + col * 0.23, 0.17 - row * 0.18, 1.29);
+            currentGroup.add(linkLed);
+          }
+        }
+
+        // 4x 10G SFP+ Fiber Cages
+        const sfpGeo = new THREE.BoxGeometry(0.2, 0.15, 0.08);
+        for (let s = 0; s < 4; s++) {
+          const sfp = new THREE.Mesh(sfpGeo, portDark);
+          sfp.position.set(0.85 + s * 0.28, 0, 1.28);
+          currentGroup.add(sfp);
+
+          const sfpLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.025, 0.02), ledCyan);
+          sfpLed.position.set(0.85 + s * 0.28, 0.11, 1.29);
+          currentGroup.add(sfpLed);
+        }
+
+        // Glowing internal ASIC core visible on top cover cutout
+        const asicCore = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.06, 0.85), fortiRedMat);
+        asicCore.position.set(-0.4, 0.27, 0);
+        currentGroup.add(asicCore);
+      }
+      else if (type === 'fortiswitch') {
+        // 48-Port 1U Switch
+        const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.52, 2.3), darkMetal);
+        currentGroup.add(body);
+
+        const bezel = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.5, 0.08), silverFace);
+        bezel.position.set(0, 0, 1.14);
+        currentGroup.add(bezel);
+
+        const redTag = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.5, 0.1), fortiRedMat);
+        redTag.position.set(-2.22, 0, 1.15);
+        currentGroup.add(redTag);
+
+        // 24x2 Dense RJ45 Port Bank
+        const pGeo = new THREE.BoxGeometry(0.13, 0.12, 0.05);
+        for (let col = 0; col < 16; col++) {
+          for (let row = 0; row < 2; row++) {
+            const port = new THREE.Mesh(pGeo, portDark);
+            port.position.set(-1.8 + col * 0.18, 0.09 - row * 0.17, 1.18);
+            currentGroup.add(port);
+
+            const poeLed = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.02), row === 0 ? ledCyan : ledGreen);
+            poeLed.position.set(-1.8 + col * 0.18, 0.17 - row * 0.17, 1.19);
+            currentGroup.add(poeLed);
+          }
+        }
+
+        // 4x 10G SFP+ Uplinks
+        for (let s = 0; s < 4; s++) {
+          const sfp = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.07), portDark);
+          sfp.position.set(1.35 + s * 0.24, 0, 1.18);
+          currentGroup.add(sfp);
+        }
+      }
+      else if (type === 'fortiap') {
+        // Sleek Square/Rounded White-Silver Enterprise Wi-Fi 7 AP
+        const apWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.2, roughness: 0.35 });
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.32, 2.3), apWhite);
+        currentGroup.add(base);
+
+        const topCap = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 2.1), silverFace);
+        topCap.position.set(0, 0.18, 0);
+        currentGroup.add(topCap);
+
+        // Fortinet Red Emblem & Cyan Telemetry Ring
+        const emblem = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.12), fortiRedMat);
+        emblem.position.set(0, 0.23, 0.65);
+        currentGroup.add(emblem);
+
+        const wifiRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.62, 32), ledCyan);
+        wifiRing.rotation.x = -Math.PI / 2;
+        wifiRing.position.set(0, 0.23, 0);
+        currentGroup.add(wifiRing);
+      }
+      else if (type === 'fabric') {
+        // Full Security Fabric Topology in 3D
+        const nodePositions = [
+          { pos: [-2.6, 0.4, 0], color: 0x94a3b8, size: [0.8, 0.8, 0.8] }, // Internet Cloud
+          { pos: [-0.9, 0.1, 0], color: 0xee3124, size: [1.1, 0.35, 0.8] }, // FortiGate
+          { pos: [0.9, 0.1, 0], color: 0x00f0ff, size: [1.1, 0.35, 0.8] },  // FortiSwitch
+          { pos: [2.5, 0.7, -0.7], color: 0x10b981, size: [0.7, 0.2, 0.7] }, // FortiAP
+          { pos: [2.5, -0.4, 0.7], color: 0xf59e0b, size: [0.7, 0.45, 0.5] } // Endpoint
+        ];
+
+        nodePositions.forEach(n => {
+          const mat = new THREE.MeshStandardMaterial({ color: n.color, metalness: 0.5, roughness: 0.3, emissive: n.color, emissiveIntensity: 0.2 });
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(...n.size), mat);
+          mesh.position.set(...n.pos);
+          currentGroup.add(mesh);
+        });
+
+        // Connecting Links + Animated Packets
+        const links = [
+          [new THREE.Vector3(-2.6, 0.4, 0), new THREE.Vector3(-0.9, 0.1, 0)],
+          [new THREE.Vector3(-0.9, 0.1, 0), new THREE.Vector3(0.9, 0.1, 0)],
+          [new THREE.Vector3(0.9, 0.1, 0), new THREE.Vector3(2.5, 0.7, -0.7)],
+          [new THREE.Vector3(0.9, 0.1, 0), new THREE.Vector3(2.5, -0.4, 0.7)]
+        ];
+
+        links.forEach(([start, end], idx) => {
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([start, end]);
+          const lineMat = new THREE.LineBasicMaterial({ color: 0x475569 });
+          currentGroup.add(new THREE.Line(lineGeo, lineMat));
+
+          const pkt = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), idx === 0 ? fortiRedMat : ledCyan);
+          currentGroup.add(pkt);
+          fabricPackets.push({ mesh: pkt, start, end, progress: idx * 0.25 });
+        });
+      }
+
+      scene.add(currentGroup);
+    }
+
+    function select3DModel(modelKey) {
+      appState.current3DModel = modelKey;
+      document.querySelectorAll('.model-3d-btn').forEach(btn => {
+        btn.className = 'model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold glass-panel text-gray-300 hover:text-white transition flex items-center gap-2';
+      });
+      document.getElementById(`btn-3d-${modelKey}`).className = 'model-3d-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-black transition flex items-center gap-2';
+
+      build3DAppliance(modelKey);
+      updateModelMetadata(modelKey);
+    }
+
+    function updateModelMetadata(modelKey) {
+      const data = modelCatalog[modelKey];
+      document.getElementById('model-badge').textContent = data.badge;
+      document.getElementById('model-title').textContent = data.title;
+      document.getElementById('model-desc').textContent = data.desc;
+
+      document.getElementById('model-specs-grid').innerHTML = data.specs.map(s => `
+        <div class="bg-white/5 p-3 rounded-xl">
+          <div class="text-[10px] font-mono text-gray-400">${s.label}</div>
+          <div class="font-display font-bold ${s.color} text-sm sm:text-base">${s.val}</div>
+        </div>
+      `).join('');
+
+      const pillsContainer = document.getElementById('hotspot-pills');
+      pillsContainer.innerHTML = data.hotspots.map((h, i) => `
+        <button onclick="selectHotspot('${modelKey}', ${i})" class="px-2.5 py-1.5 rounded-lg bg-black/80 hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400 text-[11px] font-mono text-gray-200 transition">
+          <i class="fa-solid fa-crosshairs text-cyan-400 mr-1"></i>${h.name}
+        </button>
+      `).join('');
+
+      selectHotspot(modelKey, 0);
+    }
+
+    function selectHotspot(modelKey, idx) {
+      const hs = modelCatalog[modelKey].hotspots[idx];
+      document.getElementById('hotspot-title').textContent = hs.name;
+      document.getElementById('hotspot-detail').textContent = hs.detail;
+      // Nudge rotation slightly for visual responsiveness
+      targetRotation.y += 0.35;
+    }
+
+    function toggleAutoRotate() {
+      appState.autoRotate = !appState.autoRotate;
+      document.getElementById('btn-autorotate').innerHTML = `<i class="fa-solid fa-arrows-rotate mr-1"></i> Auto-Spin: ${appState.autoRotate ? 'ON' : 'OFF'}`;
+    }
+
+    function reset3DCamera() {
+      targetRotation = { x: 0.28, y: -0.45 };
+      targetZoom = 7.2;
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (!renderer || !scene || !camera) return;
+
+      if (appState.autoRotate && !isDragging) {
+        targetRotation.y += 0.004;
+      }
+
+      currentRotation.x += (targetRotation.x - currentRotation.x) * 0.08;
+      currentRotation.y += (targetRotation.y - currentRotation.y) * 0.08;
+
+      if (currentGroup) {
+        currentGroup.rotation.x = currentRotation.x;
+        currentGroup.rotation.y = currentRotation.y;
+      }
+
+      camera.position.z += (targetZoom - camera.position.z) * 0.08;
+
+      // Animate packets in Security Fabric 3D mode
+      fabricPackets.forEach(p => {
+        p.progress += 0.012;
+        if (p.progress > 1) p.progress = 0;
+        p.mesh.position.lerpVectors(p.start, p.end, p.progress);
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CLIENT MODE: LIVE CYBERATTACK & PHISHING SIMULATOR (HTML5 CANVAS)
+    // -----------------------------------------------------------------------
+    let simCanvas, simCtx, simPackets = [], simTick = 0;
+
+    function initAttackSimulator() {
+      simCanvas = document.getElementById('attack-sim-canvas');
+      if (!simCanvas) return;
+      simCtx = simCanvas.getContext('2d');
+      resizeAttackCanvas();
+      window.addEventListener('resize', resizeAttackCanvas);
+      replayAttack();
+      requestAnimationFrame(loopAttackSim);
+    }
+
+    function resizeAttackCanvas() {
+      if (!simCanvas) return;
+      const rect = simCanvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0) return;
+      simCanvas.width = rect.width;
+      simCanvas.height = rect.height;
+    }
+
+    function setDefenseState(isProtected) {
+      appState.simProtected = isProtected;
+      const btnUn = document.getElementById('btn-sim-unprotected');
+      const btnPr = document.getElementById('btn-sim-protected');
+      const dot = document.getElementById('sim-status-dot');
+      const banner = document.getElementById('sim-status-banner');
+
+      if (isProtected) {
+        btnPr.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-emerald-500 text-black shadow-lg shadow-emerald-500/20';
+        btnUn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-gray-400';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        banner.className = 'font-mono text-xs font-bold text-emerald-400';
+        banner.textContent = 'ACTIVE DEFENSE: FORTIGUARD AI + FORTISWITCH SEGMENTATION';
+      } else {
+        btnUn.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-fortired text-white shadow-lg shadow-red-600/30';
+        btnPr.className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-gray-400';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-fortired animate-ping';
+        banner.className = 'font-mono text-xs font-bold text-fortired';
+        banner.textContent = 'WARNING: LEGACY PERIMETER — ZERO SSL INSPECTION / FLAT VLAN';
+      }
+      replayAttack();
+    }
+
+    function triggerAttackScenario(scen) {
+      appState.simScenario = scen;
+      document.querySelectorAll('.scen-card').forEach(c => c.classList.remove('border-cyan-400/60', 'bg-white/5'));
+      document.getElementById(`scen-btn-${scen}`).classList.add('border-cyan-400/60', 'bg-white/5');
+      replayAttack();
+    }
+
+    function replayAttack() {
+      simPackets = [];
+      const count = appState.simScenario === 'ddos' ? 28 : 10;
+      for (let i = 0; i < count; i++) {
+        simPackets.push({
+          t: -i * 0.08,
+          speed: appState.simScenario === 'ddos' ? 0.014 : 0.008,
+          blocked: false,
+          offsetY: (Math.random() - 0.5) * 34
+        });
+      }
+      updateSimLogs();
+    }
+
+    function updateSimLogs() {
+      const logBox = document.getElementById('sim-console-log');
+      const p = appState.simProtected;
+      const s = appState.simScenario;
+
+      if (s === 'phishing') {
+        logBox.innerHTML = p
+          ? `<div class="text-cyan-400">[00:00.04] User clicks suspicious link: hxxp://inv0ice-verify-pay[.]net</div>
+             <div class="text-emerald-400">[00:00.09] BLOCKED: FortiGuard Web Filter & DNS Security identified newly registered Phishing C2 domain. Zero payload downloaded.</div>`
+          : `<div class="text-amber-400">[00:00.04] User clicks suspicious link: hxxp://inv0ice-verify-pay[.]net</div>
+             <div class="text-fortired">[00:00.41] BREACH: Legacy port-80/443 firewall allowed HTTPS download. Credential harvester & Trojan active!</div>`;
+      } else if (s === 'ransomware') {
+        logBox.innerHTML = p
+          ? `<div class="text-amber-400">[00:00.12] Workstation-14 attempts unauthorized SMBv3 lateral scan toward Finance-DB</div>
+             <div class="text-emerald-400">[00:00.18] CONTAINED: FortiGate IPS + FortiSwitch NAC quarantined Port 14 automatically. Finance Servers untouched.</div>`
+          : `<div class="text-amber-400">[00:00.12] Workstation-14 attempts SMBv3 lateral spread across flat internal switch</div>
+             <div class="text-fortired">[00:00.85] CRITICAL RANSOMWARE: Lateral movement succeeded! Core ERP & Backup volumes encrypted.</div>`;
+      } else {
+        logBox.innerHTML = p
+          ? `<div class="text-cyan-400">[00:00.02] 45 Gbps SYN/HTTPS Flood + TLS 1.3 SQLi payload detected on WAN1</div>
+             <div class="text-emerald-400">[00:00.03] MITIGATED: FortiASIC NP7 dropped flood in silicon; CP9 decrypted SSL & blocked SQLi with 0ms user lag.</div>`
+          : `<div class="text-amber-400">[00:00.02] 45 Gbps SYN/HTTPS Flood hitting legacy software-CPU firewall</div>
+             <div class="text-fortired">[00:00.50] OUTAGE: Firewall CPU spiked to 100%. Encrypted exploit bypassed inspection; WAN offline.</div>`;
+      }
+    }
+
+    function loopAttackSim() {
+      requestAnimationFrame(loopAttackSim);
+      if (!simCtx || !simCanvas || simCanvas.width === 0) return;
+
+      simTick += 0.04;
+      const w = simCanvas.width;
+      const h = simCanvas.height;
+      simCtx.clearRect(0, 0, w, h);
+
+      // Node coordinates
+      const nodes = [
+        { x: w * 0.14, y: h * 0.5, label: appState.simScenario === 'ransomware' ? 'INFECTED PC' : 'THREAT ACTOR', color: '#ee3124' },
+        { x: w * 0.48, y: h * 0.5, label: appState.simProtected ? 'FORTIGATE + SWITCH' : 'LEGACY FIREWALL', color: appState.simProtected ? '#10b981' : '#64748b' },
+        { x: w * 0.84, y: h * 0.5, label: 'CORE SERVERS / DATA', color: '#00f0ff' }
+      ];
+
+      // Draw connecting lines
+      simCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+      simCtx.lineWidth = 2;
+      simCtx.beginPath();
+      simCtx.moveTo(nodes[0].x, nodes[0].y);
+      simCtx.lineTo(nodes[2].x, nodes[2].y);
+      simCtx.stroke();
+
+      // Draw Shield Barrier if Protected
+      if (appState.simProtected) {
+        simCtx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+        simCtx.lineWidth = 3;
+        simCtx.beginPath();
+        simCtx.arc(nodes[1].x, nodes[1].y, 38, -Math.PI * 0.45, Math.PI * 0.45);
+        simCtx.stroke();
+      }
+
+      // Draw Nodes
+      nodes.forEach(n => {
+        simCtx.fillStyle = '#0f131c';
+        simCtx.strokeStyle = n.color;
+        simCtx.lineWidth = 2.5;
+        simCtx.beginPath();
+        simCtx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.stroke();
+
+        simCtx.fillStyle = '#e5e7eb';
+        simCtx.font = '600 10px JetBrains Mono, monospace';
+        simCtx.textAlign = 'center';
+        simCtx.fillText(n.label, n.x, n.y + 42);
+      });
+
+      // Animate Packets
+      simPackets.forEach(pkt => {
+        pkt.t += pkt.speed;
+        if (pkt.t > 1.25) pkt.t = -0.15;
+        if (pkt.t < 0) return;
+
+        let px, py;
+        if (appState.simProtected && pkt.t >= 0.46) {
+          // Deflected at FortiGate barrier!
+          const deflect = (pkt.t - 0.46) * 2.2;
+          px = nodes[1].x - 24 - deflect * 30;
+          py = nodes[1].y + pkt.offsetY + (pkt.offsetY >= 0 ? 1 : -1) * deflect * 65;
+
+          simCtx.fillStyle = 'rgba(16, 185, 129, 0.85)';
+          simCtx.beginPath();
+          simCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+          simCtx.fill();
+        } else {
+          const progress = Math.min(1, pkt.t);
+          px = nodes[0].x + (nodes[2].x - nodes[0].x) * progress;
+          py = nodes[0].y + Math.sin(progress * Math.PI) * pkt.offsetY;
+
+          simCtx.fillStyle = '#ee3124';
+          simCtx.beginPath();
+          simCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+          simCtx.fill();
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. CLIENT MODE: TELEMETRY CHARTS & ROI CALCULATOR
+    // -----------------------------------------------------------------------
+    let chartsInitialized = false;
+    function initCharts() {
+      if (chartsInitialized) return;
+      const ctx1 = document.getElementById('throughputChart');
+      const ctx2 = document.getElementById('threatVectorChart');
+      if (!ctx1 || !ctx2) return;
+      chartsInitialized = true;
+
+      new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: ['Firewall Throughput', 'IPsec VPN', 'IPS Inspection', 'SSL/TLS 1.3 Inspection'],
+          datasets: [
+            {
+              label: 'FortiGate (FortiASIC Accelerated)',
+              data: [27, 13, 5.2, 3.0],
+              backgroundColor: '#ee3124',
+              borderRadius: 6
+            },
+            {
+              label: 'Legacy CPU-Only Competitor',
+              data: [10, 3.5, 1.4, 0.6],
+              backgroundColor: '#334155',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { family: 'Inter', size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+
+      new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Encrypted SSL Exploits', 'Phishing & Malicious DNS', 'Ransomware / Zero-Day', 'Botnet & DDoS Floods'],
+          datasets: [{
+            data: [38, 29, 19, 14],
+            backgroundColor: ['#ee3124', '#00f0ff', '#f59e0b', '#10b981'],
+            borderColor: '#0e1015',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { position: 'right', labels: { color: '#cbd5e1', font: { family: 'Inter', size: 11 }, padding: 14 } }
+          }
+        }
+      });
+    }
+
+    function updateROICalculator() {
+      const users = parseInt(document.getElementById('roi-users-slider').value, 10);
+      const branches = parseInt(document.getElementById('roi-branches-slider').value, 10);
+
+      document.getElementById('roi-users-val').textContent = `${users.toLocaleString()} Users`;
+      document.getElementById('roi-branches-val').textContent = `${branches} ${branches === 1 ? 'Site' : 'Sites'}`;
+
+      const savings = Math.round((users * 340) + (branches * 14500));
+      const wanPct = Math.min(68, 48 + branches * 2);
+      const hours = Math.min(40, Math.round(8 + branches * 1.8 + users / 150));
+
+      let model = 'FortiGate 100F HA';
+      if (users > 600) model = 'FortiGate 600F HA';
+      else if (users > 150) model = 'FortiGate 200F HA';
+
+      document.getElementById('roi-savings-output').textContent = `$${savings.toLocaleString()}`;
+      document.getElementById('roi-wan-output').textContent = `${wanPct}%`;
+      document.getElementById('roi-model-output').textContent = model;
+      document.getElementById('roi-hours-output').textContent = `${hours} hrs / week`;
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZATION ON LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHardwareCards();
+      renderGlossary('all');
+      renderQAList();
+      renderQuiz();
+      initThreeJS();
+      initAttackSimulator();
+      updateROICalculator();
+    });
+  </script>
+</body>
+</html>
